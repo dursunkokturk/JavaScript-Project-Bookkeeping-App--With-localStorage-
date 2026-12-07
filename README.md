@@ -1,180 +1,282 @@
 # TR
-# Ön Muhasebe Uygulaması
-Küçük işletmeler ve serbest çalışanlar için geliştirilmiş, şifre korumalı, tarayıcı tabanlı bir ön muhasebe uygulaması. Gelir ve gider kayıtlarını KDV hesaplamasıyla birlikte tutar; bilanço ekranında vergi matrahı ve ödenecek KDV'yi otomatik olarak hesaplar.
+# 📊 Ön Muhasebe Uygulaması
 
-## Canlı Önizleme
+Tarayıcıda çalışan, framework kullanmayan, **katmanlı mimari** ile geliştirilmiş basit bir ön muhasebe uygulaması. Gelir ve giderlerinizi kaydedin, KDV ve vergi hesaplarını içeren bilançoyu anında görün. Tüm veriler tarayıcınızın `localStorage` alanında saklanır; sunucu veya veritabanı gerekmez.
 
-[Proje Önizleme.](https://dursunkokturk.github.io/JavaScript-Project-Bookkeeping-App--With-localStorage-)
+## ✨ Özellikler
 
-![Proje Görseli](assets/img/javascript-project-bookkeeping.png)
+- 🔐 Şifre ile giriş (ilk açılışta şifre oluşturma, şifre SHA-256 ile hash'lenerek saklanır)
+- ➕ Gelir ekleme (sabit %20 KDV ile otomatik hesaplama)
+- ➖ Gider ekleme (KDV oranı kullanıcı tarafından girilir)
+- 📋 Gelir ve gider tablolarıyla bilanço görüntüleme
+- 🧮 Otomatik hesaplamalar:
+  - KDV dahil / KDV hariç toplamlar
+  - Vergi matrahı ve ödenecek vergi (%20)
+  - Ödenecek veya devreden KDV
+- 🛡️ Kullanıcı girdilerinde XSS koruması (HTML kaçışlama)
+- 📱 Mobil uyumlu arayüz
 
-## Özellikler
+## 🛠️ Kullanılan Teknolojiler
 
-- Şifre Koruması — localStorage tabanlı şifre oluşturma ve doğrulama; Enter tuşuyla hızlı giriş
-- Gelir Kaydı — Kategori, tutar, tarih, açıklama ve iş detayıyla gelir ekleme; %20 KDV otomatik hesaplanır
-- Gider Kaydı — Kategori, tutar, özelleştirilebilir KDV oranı, tarih ve gider detayıyla gider ekleme
-- Bilanço Ekranı — Tüm kayıtları ayrı tablolarda listeler; KDV dahil/hariç toplam, vergi matrahı, ödenecek vergi (%20) ve ödenecek/devreden KDV otomatik hesaplanır
-- Kalıcı Veri — Tüm işlemler localStorage'da saklanır; sayfa yenilenmesinde veriler korunur
-- Ekran Geçiş Sistemi — CSS active sınıfıyla tek sayfa uygulama (SPA) davranışı; her geçişte fadeUp animasyonu
-- Duyarlı Tasarım — 600px ve 400px breakpoint'leriyle mobil uyumlu düzen
+- HTML5
+- CSS3
+- JavaScript (ES Modules, bağımlılık yok)
+- Web Crypto API (şifre hash'leme)
+- localStorage (veri saklama)
 
-## Bilanço Hesaplama Mantığı
+## 🏗️ Mimari
 
-| Hesaplama       | Açıklama                                                     |
-| --------------- |--------------------------------------------------------------|
-| KDV Tutarı      | (Tutar / 100) × KDV Oranı                                    |
-| KDV Dahil Tutar | Tutar + KDV Tutarı                                           |
-| Vergi Matrahı   | Net Gelir (KDV Hariç) − Net Gider (KDV Hariç)                |
-| Ödenecek Vergi  | Vergi Matrahı × %20 (Zarar varsa vergi çıkmaz)               |
-| Ödenecek KDV    | Toplam Gelir KDV − Toplam Gider KDV (Negatifse devreden KDV) |
+Proje, sorumlulukların birbirinden ayrıldığı katmanlı bir yapıya sahiptir. Akış tek yönlüdür:
 
-## Teknolojiler
+```
+UI (main.js + ui/)  →  Service (services/)  →  Repository (repositories/)  →  localStorage
+```
 
-| Teknoloji    | Açıklama                                                     |
-| ------------ |--------------------------------------------------------------|
-| HTML5        | Semantik sayfa yapısı, defer ile script yükleme              |
-| CSS3         | CSS değişkenleri, Grid, Flexbox, animasyonlar                |
-| JavaScript   | DOM manipülasyonu, localStorage, ekran yönetimi              |
-| Google Fonts | Playfair Display (başlıklar) + DM Sans (gövde)               |
-| Ödenecek KDV | Toplam Gelir KDV − Toplam Gider KDV (Negatifse devreden KDV) |
+| Katman | Klasör | Sorumluluk |
+|---|---|---|
+| **Sunum (UI)** | `ui/`, `main.js` | DOM okuma/yazma, ekran geçişi, HTML üretimi, `alert` mesajları |
+| **İş Mantığı (Service)** | `services/` | Doğrulama, KDV/vergi hesapları, giriş kuralları. DOM ve `localStorage` bilmez |
+| **Veri Erişimi (Repository)** | `repositories/` | Sadece `localStorage` okuma/yazma |
+| **Model** | `models/` | İşlem (gelir/gider) nesnesinin yapısı |
+| **Yapılandırma** | `config.js` | Sabitler (KDV oranı, vergi oranı, storage anahtarları) |
 
-## Proje Yapısı
-on-muhasebe/ <br>
-├── index.html <br>
-└── assets/ <br>
-    ├── css/ <br>
-    │   └── style.css <br>
-    └── js/ <br>
-        └── bookkeeping.js <br>
+## 📁 Proje Yapısı
 
-## Kurulum
-Proje herhangi bir bağımlılık gerektirmez. Klonladıktan sonra doğrudan tarayıcıda açabilirsiniz. <br>
-bash# Repoyu klonlayın <br>
-git clone https://github.com/dursunkokturk/JavaScript-Project-Bookkeeping-App--With-localStorage-.git
+```
+muhasebe/
+├── index.html
+└── assets/
+    ├── css/
+    │   └── style.css
+    └── js/
+        ├── main.js                        # Giriş noktası, olay bağlama
+        ├── config.js                      # Sabitler
+        ├── models/
+        │   └── transaction.js             # İşlem modeli
+        ├── repositories/
+        │   ├── transactionRepository.js   # İşlem verisi (localStorage)
+        │   └── authRepository.js          # Şifre verisi (localStorage)
+        ├── services/
+        │   ├── authService.js             # Giriş / şifre kuralları
+        │   ├── transactionService.js      # Gelir-gider oluşturma, KDV hesabı
+        │   └── reportService.js           # Bilanço, vergi ve KDV raporu
+        └── ui/
+            ├── screenManager.js           # Ekran geçişleri
+            ├── forms.js                   # Form okuma / temizleme
+            ├── balanceView.js             # Bilanço HTML çıktısı
+            └── escapeHtml.js              # XSS koruması
+```
 
-### Proje klasörüne girin
-cd JavaScript-Project-Bookkeeping-App--With-localStorage-
+## 🚀 Kurulum ve Çalıştırma
 
-### index.html dosyasını tarayıcıda açın
-Proje klasörü içinde çift tıklayarak yada <br>
-Projeyi VSCode içinde açıp index.html dosyasının üzerinde sağ tıkladıktan sonra "Open With Live Server" tıklayarak projeyi browser'da açıyoruz.
+Uygulama **ES Modules** kullandığı için `index.html` dosyasını `file://` ile doğrudan açmak çalışmaz. Küçük bir yerel sunucu üzerinden açın.
 
-#### Not: 
-localStorage kullanıldığından uygulamanın file:// protokolü yerine bir yerel sunucu üzerinden çalıştırılması önerilir. Live Server VS Code eklentisi tercih edilebilir.
+1. Projeyi klonlayın:
 
+   ```bash
+   git clone https://github.com/<kullanici-adi>/<repo-adi>.git
+   cd <repo-adi>
+   ```
 
-## Kullanım
+2. Yerel sunucuyu başlatın (aşağıdakilerden biri yeterli):
 
-- Uygulamayı ilk açışta bir şifre oluşturun — şifre localStorage'a kaydedilir
-- Gelir Ekle ile kategori, tutar ve tarih girerek gelir kaydedin (KDV otomatik %20 uygulanır)
-- Gider Ekle ile kategori, tutar, KDV oranı ve tarih girerek gider kaydedin
-- Bilanço Göster ile gelir/gider tablolarını ve genel bilanço özetini görüntüleyin
+   ```bash
+   # Python
+   python -m http.server 8000
 
-## Tasarım Detayları
+   # Node.js
+   npx serve .
+   ```
 
-- Renk Paleti:
+   Ya da VS Code'da **Live Server** eklentisi ile `index.html` dosyasını açın.
 
-    - #4F7EFF — Mavi vurgu (butonlar, odak gölgesi)
-    - #2BB673 — Yeşil (gelir etiketi)
-    - #E05252 — Kırmızı (gider etiketi)
-    - #F5F7FB — Açık gri arka plan
-    - #2A2F45 — Koyu lacivert (birincil metin)
+3. Tarayıcıda `http://localhost:8000` adresine gidin.
 
-- Animasyonlar: fadeUp (ekran geçişleri), pulse (giriş ekranı ikonu)
-- CSS Değişkenleri: :root üzerinde tanımlı token sistemi
+## 📖 Kullanım
 
-## Önemli Notlar
+1. **İlk açılış:** Bir şifre belirleyin. Sonraki girişlerde aynı şifreyi kullanın.
+2. **Gelir Ekle:** Kategori, tutar (KDV hariç) ve tarih zorunludur. Açıklama alanları isteğe bağlıdır. KDV otomatik olarak %20 uygulanır.
+3. **Gider Ekle:** Kategori, tutar (KDV hariç) ve tarih zorunludur. KDV oranını (ör. 10, 20) siz girersiniz; boş bırakılırsa 0 kabul edilir.
+4. **Bilanço Göster:** Tüm gelir ve giderleri tablolar halinde ve genel özetle görüntüler.
 
-- Veriler yalnızca tarayıcının localStorage'ında saklanır; tarayıcı verisi silinirse kayıtlar kaybolur
-- Şifre sıfırlama için localStorage.removeItem("password") konsol komutu kullanılabilir
-- Gelir KDV oranı sabit %20 olup gider KDV oranı kullanıcı tarafından belirlenir
+## 🧮 Hesaplama Kuralları
+
+| Hesap | Formül |
+|---|---|
+| KDV tutarı | `tutar × KDV oranı / 100` |
+| KDV dahil tutar | `tutar + KDV tutarı` |
+| Vergi matrahı | `Toplam gelir (KDV hariç) − Toplam gider (KDV hariç)` |
+| Ödenecek vergi | Matrah > 0 ise `matrah × %20`, değilse 0 |
+| Ödenecek KDV | `Gelir KDV toplamı − Gider KDV toplamı` (sonuç ≤ 0 ise "Devreden KDV") |
+
+> Bu oranlar `assets/js/config.js` dosyasından değiştirilebilir.
+
+## 💾 Veri Saklama
+
+Veriler tarayıcının `localStorage` alanında şu anahtarlarla tutulur:
+
+- `transactions` → Gelir/gider kayıtları (JSON)
+- `password` → SHA-256 ile hash'lenmiş şifre
+
+Veriler **yalnızca kullandığınız tarayıcı ve cihazda** bulunur. Tarayıcı verilerini temizlemek tüm kayıtları siler.
+
+## ⚠️ Güvenlik Notu
+
+Şifre ekranı tamamen istemci tarafında çalışır; hash değeri de aynı tarayıcıda saklanır. Bu nedenle bu yapı **gerçek bir güvenlik sağlamaz**, yalnızca basit bir giriş kapısıdır. Hassas finansal verileri bu uygulamada saklamayın.
+
+## 🗺️ Yol Haritası
+
+- [ ] Kayıt silme ve düzenleme
+- [ ] Tarih aralığına göre filtreleme
+- [ ] Verileri CSV/PDF olarak dışa aktarma
+- [ ] Kuruş cinsinden tam sayı ile para hesabı
+- [ ] Birim testleri (service katmanı için)
+- [ ] Koyu tema
+
+## 📄 Lisans
+
+Bu proje [MIT](LICENSE) lisansı ile dağıtılmaktadır.
 
 
 
 
 # EN
-# Bookkeeping App
-A browser-based bookkeeping application with password protection, developed for small businesses and freelancers. It keeps income and expense records with VAT calculations and automatically computes the tax base and VAT payable on the balance sheet screen.
+# 📊 Bookkeeping App (Ön Muhasebe Uygulaması)
 
-## Live Preview
-[Project Preview.](https://dursunkokturk.github.io/JavaScript-Project-Bookkeeping-App--With-localStorage-)
+A simple bookkeeping application that runs in the browser, built without any framework and structured with a **layered architecture**. Record your income and expenses and instantly view a balance sheet that includes VAT (KDV) and tax calculations. All data is stored in your browser's `localStorage`; no server or database is required.
 
-![Proje Görseli](assets/img/javascript-project-bookkeeping.png)
+> **Note:** The application interface is in Turkish, and the VAT/tax rules follow the Turkish system (KDV).
 
-## Features
+## ✨ Features
 
-- Password Protection — localStorage-based password creation and validation; quick login with Enter key
-- Income Entry — Add income with category, amount, date, description, and job details; 20% VAT calculated automatically
-- Expense Entry — Add expenses with category, amount, customizable VAT rate, date, and expense details
-- Balance Sheet Screen — Lists all records in separate tables; automatically calculates VAT-inclusive/exclusive totals, tax base, - tax payable (20%), and VAT payable/carried forward
-- Persistent Data — All transactions stored in localStorage; data retained on page refresh
-- Screen Transition System — Single-page application (SPA) behavior with CSS active class; fadeUp animation on every transition
-- Responsive Design — Mobile-friendly layout with 600px and 400px breakpoints
+- 🔐 Password login (password is created on first launch and stored as a SHA-256 hash)
+- ➕ Add income (VAT is calculated automatically at a fixed 20%)
+- ➖ Add expenses (VAT rate is entered by the user)
+- 📋 Balance sheet with separate income and expense tables
+- 🧮 Automatic calculations:
+  - Totals with and without VAT
+  - Tax base and payable tax (20%)
+  - Payable or carried-forward VAT
+- 🛡️ XSS protection for user input (HTML escaping)
+- 📱 Mobile-friendly interface
 
-## Balance Sheet Calculation Logic
+## 🛠️ Tech Stack
 
-| Calculation          | Description                                                             |
-| -------------------- |-------------------------------------------------------------------------|
-| VAT Amount           | (Amount / 100) × VAT Rate                                               |
-| VAT-Inclusive Amount | Amount + VAT Amount                                                     |
-| Tax Base             | Net Income (Excl. VAT) − Net Expense (Excl. VAT)                        |
-| Tax Payable          | Tax Base × 20% (no tax if there is a loss)                              |
-| VAT Payable          | Total Income VAT − Total Expense VAT (if negative, carried-forward VAT) |
+- HTML5
+- CSS3
+- JavaScript (ES Modules, zero dependencies)
+- Web Crypto API (password hashing)
+- localStorage (data persistence)
 
-## Technologies
+## 🏗️ Architecture
 
-| Technology   | Description                                        |
-| ------------ |----------------------------------------------------|
-| HTML5        | Semantic page structure, script loading with defer |
-| CSS3         | CSS variables, Grid, Flexbox, animations           |
-| JavaScript   | DOM manipulation, localStorage, screen management  |
-| Google Fonts | Playfair Display (headings) + DM Sans (body)       |
+The project uses a layered structure in which responsibilities are kept separate. The flow is one-directional:
 
-## Project Structure
-bookkeeping/ <br>
-├── index.html <br>
-└── assets/ <br>
-    ├── css/ <br>
-    │   └── style.css <br>
-    └── js/ <br>
-        └── bookkeeping.js <br>
+```
+UI (main.js + ui/)  →  Service (services/)  →  Repository (repositories/)  →  localStorage
+```
 
-## Installation
-The project requires no dependencies. After cloning, you can open it directly in the browser. <br>
-bash# Clone the repo <br>
-git clone https://github.com/dursunkokturk/JavaScript-Project-Bookkeeping-App--With-localStorage-.git
+| Layer | Folder | Responsibility |
+|---|---|---|
+| **Presentation (UI)** | `ui/`, `main.js` | Reading/writing the DOM, screen switching, HTML generation, `alert` messages |
+| **Business Logic (Service)** | `services/` | Validation, VAT/tax calculations, login rules. Knows nothing about the DOM or `localStorage` |
+| **Data Access (Repository)** | `repositories/` | Reading/writing `localStorage` only |
+| **Model** | `models/` | Structure of a transaction (income/expense) object |
+| **Configuration** | `config.js` | Constants (VAT rate, tax rate, storage keys) |
 
-### Navigate to the project folder
-cd JavaScript-Project-Bookkeeping-App--With-localStorage-
+## 📁 Project Structure
 
-### Open index.html in the browser
-Open it by double-clicking inside the project folder, or <br>
-open the project in VSCode, right-click on the index.html file, and select "Open With Live Server" to launch it in the browser.
+```
+muhasebe/
+├── index.html
+└── assets/
+    ├── css/
+    │   └── style.css
+    └── js/
+        ├── main.js                        # Entry point, event binding
+        ├── config.js                      # Constants
+        ├── models/
+        │   └── transaction.js             # Transaction model
+        ├── repositories/
+        │   ├── transactionRepository.js   # Transaction data (localStorage)
+        │   └── authRepository.js          # Password data (localStorage)
+        ├── services/
+        │   ├── authService.js             # Login / password rules
+        │   ├── transactionService.js      # Creating income/expense, VAT calculation
+        │   └── reportService.js           # Balance, tax and VAT report
+        └── ui/
+            ├── screenManager.js           # Screen switching
+            ├── forms.js                   # Reading / clearing forms
+            ├── balanceView.js             # Balance sheet HTML output
+            └── escapeHtml.js              # XSS protection
+```
 
-#### Note: 
-Since localStorage is used, it is recommended to run the application through a local server rather than the file:// protocol. The Live Server VS Code extension is a good option.
+## 🚀 Getting Started
 
-## Usage
+Because the app uses **ES Modules**, opening `index.html` directly via `file://` will not work. Serve it through a small local server instead.
 
-- On first launch, create a password — it will be saved to localStorage
-- Use Add Income to save income by entering category, amount, and date (VAT is automatically applied at 20%)
-- Use Add Expense to save expenses by entering category, amount, VAT rate, and date
-- Use Show Balance Sheet to view income/expense tables and the overall balance summary
+1. Clone the repository:
 
-## Design Details
-- Color Palette:
+   ```bash
+   git clone https://github.com/<username>/<repo-name>.git
+   cd <repo-name>
+   ```
 
-    - #4F7EFF — Blue accent (buttons, focus shadow)
-    - #2BB673 — Green (income label)
-    - #E05252 — Red (expense label)
-    - #F5F7FB — Light grey background
-    - #2A2F45 — Dark navy (primary text)
+2. Start a local server (any one of the following is enough):
 
-- Animations: fadeUp (screen transitions), pulse (login screen icon)
-- CSS Variables: Token system defined on :root
+   ```bash
+   # Python
+   python -m http.server 8000
 
-## Important Notes
+   # Node.js
+   npx serve .
+   ```
 
-- Data is stored only in the browser's localStorage; records will be lost if browser data is cleared
-- To reset the password, use the console command localStorage.removeItem("password")
-- Income VAT rate is fixed at 20%; expense VAT rate is set by the user
+   Or open `index.html` with the **Live Server** extension in VS Code.
+
+3. Open `http://localhost:8000` in your browser.
+
+## 📖 Usage
+
+1. **First launch:** Set a password. Use the same password for subsequent logins.
+2. **Add Income:** Category, amount (excluding VAT), and date are required. Description fields are optional. A 20% VAT is applied automatically.
+3. **Add Expense:** Category, amount (excluding VAT), and date are required. You enter the VAT rate yourself (e.g. 10, 20); if left empty, it is treated as 0.
+4. **Show Balance:** Displays all income and expenses in tables along with an overall summary.
+
+## 🧮 Calculation Rules
+
+| Calculation | Formula |
+|---|---|
+| VAT amount | `amount × VAT rate / 100` |
+| Amount including VAT | `amount + VAT amount` |
+| Tax base | `Total income (excl. VAT) − Total expenses (excl. VAT)` |
+| Payable tax | `tax base × 20%` if the base is positive, otherwise 0 |
+| Payable VAT | `Income VAT total − Expense VAT total` (if the result is ≤ 0, it is shown as "carried-forward VAT") |
+
+> These rates can be changed in `assets/js/config.js`.
+
+## 💾 Data Storage
+
+Data is stored in the browser's `localStorage` under the following keys:
+
+- `transactions` → Income/expense records (JSON)
+- `password` → SHA-256 hashed password
+
+Data exists **only in the browser and on the device you use**. Clearing browser data deletes all records.
+
+## ⚠️ Security Note
+
+The login screen runs entirely on the client side, and the hash is stored in the same browser. This setup therefore **does not provide real security**; it is only a simple login gate. Do not store sensitive financial data in this application.
+
+## 🗺️ Roadmap
+
+- [ ] Delete and edit records
+- [ ] Filter by date range
+- [ ] Export data as CSV/PDF
+- [ ] Money calculations using integer cents
+- [ ] Unit tests (for the service layer)
+- [ ] Dark theme
+
+## 📄 License
+
+This project is distributed under the [MIT](LICENSE) license.
