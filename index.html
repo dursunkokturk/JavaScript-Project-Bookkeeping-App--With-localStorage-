@@ -1,33 +1,33 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr">
 
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ön Muhasebe Uygulaması</title>
   <link rel="stylesheet" href="assets/css/style.css">
-  <script src="assets/js/bookkeeping.js" defer></script>
+  <!-- ES Module: defer gerekmez, modüller otomatik ertelenir -->
+  <script type="module" src="assets/js/main.js"></script>
 </head>
 
 <body>
 
-  <!--------------- Giris Ekrani --------------->
+  <!--------------- Giriş Ekranı --------------->
   <div id="loginScreen" class="screen">
     <h2>Şifre Girişi</h2>
     <input type="password" id="passwordInput" placeholder="Şifrenizi giriniz">
-    <button onclick="checkPassword()">Giriş Yap</button>
+    <button id="loginBtn">Giriş Yap</button>
   </div>
 
-  <!--------------- Ana Menu Ekrani --------------->
+  <!--------------- Ana Menü Ekranı --------------->
   <div id="menuScreen" class="screen">
     <h2>Ön Muhasebe Uygulaması</h2>
-    <!-- <button onclick="menu()">Menüyü Aç</button> -->
-    <button onclick="showScreen('incomeScreen')">Gelir Ekle</button>
-    <button onclick="showScreen('expenseScreen')">Gider Ekle</button>
-    <button onclick="showBalance()">Bilanço Göster</button>
+    <button data-screen="incomeScreen">Gelir Ekle</button>
+    <button data-screen="expenseScreen">Gider Ekle</button>
+    <button id="showBalanceBtn">Bilanço Göster</button>
   </div>
 
-  <!-- Gelir Ekleme Ekrani -->
+  <!--------------- Gelir Ekleme Ekranı --------------->
   <div id="incomeScreen" class="screen">
     <h2>➕ Gelir Ekle</h2>
     <input type="text" id="incomeCategory" placeholder="Kategori (Maaş, Freelance vb.)">
@@ -35,11 +35,11 @@
     <input type="date" id="incomeDate">
     <input type="text" id="incomeDescription" placeholder="Açıklama">
     <input type="text" id="incomeDescriptionDetail" placeholder="Yaptığınız İş">
-    <button onclick="addIncome()">Kaydet</button>
-    <button onclick="showScreen('menuScreen')">⬅ Geri</button>
+    <button id="saveIncomeBtn">Kaydet</button>
+    <button data-screen="menuScreen">⬅ Geri</button>
   </div>
 
-  <!-- Gider Ekleme Ekrani -->
+  <!--------------- Gider Ekleme Ekranı --------------->
   <div id="expenseScreen" class="screen">
     <h2>➖ Gider Ekle</h2>
     <input type="text" id="expenseCategory" placeholder="Kategori (Kira, Fatura vb.)">
@@ -48,15 +48,15 @@
     <input type="date" id="expenseDate">
     <input type="text" id="expenseDescription" placeholder="Açıklama">
     <input type="text" id="expenseDescriptionDetail" placeholder="Gider Detayı">
-    <button onclick="addExpense()">Kaydet</button>
-    <button onclick="showScreen('menuScreen')">⬅ Geri</button>
+    <button id="saveExpenseBtn">Kaydet</button>
+    <button data-screen="menuScreen">⬅ Geri</button>
   </div>
 
-  <!-- Bilanco Ekrani -->
+  <!--------------- Bilanço Ekranı --------------->
   <div id="balanceScreen" class="screen">
     <h2>Bilanço</h2>
     <div id="output"></div>
-    <button onclick="showScreen('menuScreen')">⬅ Geri</button>
+    <button data-screen="menuScreen">⬅ Geri</button>
   </div>
 
 </body>
